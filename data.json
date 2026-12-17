@@ -1,0 +1,801 @@
+{
+  "generated_at": "2026-11-20T10:43:18",
+  "as_of": "2026-11-20",
+  "person": "Alex Rendler",
+  "jira_site": "https://simsteam.atlassian.net",
+  "project": "CDR",
+  "team": {
+    "script_dev": 3,
+    "report_web": 2,
+    "qa": 3,
+    "reporter": 2,
+    "total": 7
+  },
+  "jira": {
+    "quarters": [
+      "Q4'25",
+      "Q1'26",
+      "Q2'26",
+      "Q3'26",
+      "Q4'26"
+    ],
+    "by_quarter": {
+      "all": {
+        "Q4'25": 62,
+        "Q1'26": 88,
+        "Q2'26": 230,
+        "Q3'26": 331,
+        "Q4'26": 154
+      },
+      "developer": {
+        "Q4'25": 60,
+        "Q1'26": 88,
+        "Q2'26": 204,
+        "Q3'26": 205,
+        "Q4'26": 74
+      },
+      "qa": {
+        "Q4'25": 0,
+        "Q1'26": 0,
+        "Q2'26": 16,
+        "Q3'26": 39,
+        "Q4'26": 13
+      },
+      "reporter": {
+        "Q4'25": 0,
+        "Q1'26": 1,
+        "Q2'26": 10,
+        "Q3'26": 102,
+        "Q4'26": 67
+      }
+    },
+    "totals": {
+      "sql_scripts": 585,
+      "reports": 71,
+      "webpages": 42,
+      "custom_apis": 5,
+      "est_dev": 831,
+      "est_qa": 831
+    },
+    "mine": {
+      "sql_scripts": 289,
+      "reports": 29,
+      "webpages": 29,
+      "custom_apis": 2,
+      "est_dev": 222,
+      "est_qa": 68
+    },
+    "non_est_total": 1201,
+    "non_est_reported": 23,
+    "est_total": 1662,
+    "est_reported": 157,
+    "assigned_now": 286
+  },
+  "tempo": {
+    "months": [
+      {
+        "month": "2026-01",
+        "assigned": 54.4,
+        "troubleshooting": 0.2,
+        "other": 0.0
+      },
+      {
+        "month": "2026-02",
+        "assigned": 29.3,
+        "troubleshooting": 0.2,
+        "other": 0.0
+      },
+      {
+        "month": "2026-03",
+        "assigned": 85.9,
+        "troubleshooting": 0.0,
+        "other": 0.0
+      },
+      {
+        "month": "2026-04",
+        "assigned": 151.1,
+        "troubleshooting": 0.5,
+        "other": 7.0
+      },
+      {
+        "month": "2026-05",
+        "assigned": 124.5,
+        "troubleshooting": 1.0,
+        "other": 34.5
+      },
+      {
+        "month": "2026-06",
+        "assigned": 141.2,
+        "troubleshooting": 5.8,
+        "other": 25.5
+      },
+      {
+        "month": "2026-07",
+        "assigned": 96.5,
+        "troubleshooting": 0.0,
+        "other": 76.0
+      },
+      {
+        "month": "2026-08",
+        "assigned": 115.2,
+        "troubleshooting": 5.5,
+        "other": 36.8
+      },
+      {
+        "month": "2026-09",
+        "assigned": 122.2,
+        "troubleshooting": 7.5,
+        "other": 27.8
+      },
+      {
+        "month": "2026-10",
+        "assigned": 111.0,
+        "troubleshooting": 7.5,
+        "other": 46.5
+      },
+      {
+        "month": "2026-11",
+        "assigned": 63.5,
+        "troubleshooting": 3.2,
+        "other": 41.5
+      }
+    ],
+    "troubleshooting_by_quarter": {
+      "Q1'26": 0.5,
+      "Q2'26": 7.2,
+      "Q3'26": 13.0,
+      "Q4'26": 10.8
+    },
+    "troubleshooting_tickets": 27,
+    "top_troubleshooting": [
+      {
+        "key": "CDR-11191",
+        "type": "Epic",
+        "summary": "SPA Business Logic Triggers",
+        "hours": 5.0
+      },
+      {
+        "key": "CDR-11678",
+        "type": "Custom SQL Script",
+        "summary": "HR Import Script",
+        "hours": 3.0
+      },
+      {
+        "key": "CDR-10968",
+        "type": "Custom SQL Script",
+        "summary": "Script to send Custom Weekly Visitor Report (Sql-Email) for Mitre",
+        "hours": 2.5
+      },
+      {
+        "key": "CDR-685",
+        "type": "Custom SQL Script",
+        "summary": "Script request to import Personnel from an Excel file",
+        "hours": 2.0
+      },
+      {
+        "key": "CDR-4185",
+        "type": "Epic",
+        "summary": "Leidos Triggers",
+        "hours": 1.8
+      },
+      {
+        "key": "CDR-10449",
+        "type": "Custom SQL Script",
+        "summary": "Custom Trigger Script to create an email notification for an Access Request Submission",
+        "hours": 1.5
+      },
+      {
+        "key": "CDR-11145",
+        "type": "Custom SQL Script",
+        "summary": "Trigger script to send email notifications for Access Request Submission (Honeywell)",
+        "hours": 1.5
+      },
+      {
+        "key": "CDR-11684",
+        "type": "Custom SQL Script",
+        "summary": "Script to Import Token Badge (Astrion)",
+        "hours": 1.5
+      },
+      {
+        "key": "CDR-3541",
+        "type": "Custom SQL Script",
+        "summary": "Script request for weekly Foreign Travel e-mail notifications",
+        "hours": 1.0
+      },
+      {
+        "key": "CDR-9683",
+        "type": "Custom SQL Script",
+        "summary": "Data Clean Up Script - Training Records",
+        "hours": 1.0
+      }
+    ],
+    "worklog_count": 1246,
+    "wrapped": {
+      "hours_total": 1421.9,
+      "days_logged": 221,
+      "busiest_day": {
+        "date": "2026-03-05",
+        "hours": 10.8
+      },
+      "weekend_hours": 0,
+      "companies_with_hours": 154,
+      "company_hours": [
+        {
+          "name": "Astrion",
+          "hours": 96.3
+        },
+        {
+          "name": "AEVEX",
+          "hours": 84.8
+        },
+        {
+          "name": "Honeywell",
+          "hours": 42.5
+        },
+        {
+          "name": "Raytheon",
+          "hours": 42.0
+        },
+        {
+          "name": "General Atomics",
+          "hours": 42.0
+        },
+        {
+          "name": "RAND",
+          "hours": 36.2
+        },
+        {
+          "name": "Draper",
+          "hours": 35.1
+        },
+        {
+          "name": "GDIT - General Dynamics Information Technology",
+          "hours": 32.0
+        }
+      ],
+      "top_ticket": {
+        "key": "CDR-9411",
+        "company": "AEVEX",
+        "hours": 23.8
+      },
+      "ticket_companies": {
+        "companies": 124,
+        "top": [
+          {
+            "name": "AEVEX",
+            "tickets": 25
+          },
+          {
+            "name": "Astrion",
+            "tickets": 23
+          },
+          {
+            "name": "Raytheon",
+            "tickets": 17
+          },
+          {
+            "name": "General Atomics",
+            "tickets": 15
+          },
+          {
+            "name": "GDIT - General Dynamics Information Technology",
+            "tickets": 12
+          },
+          {
+            "name": "Honeywell",
+            "tickets": 10
+          },
+          {
+            "name": "Equinix Enterprises (US)",
+            "tickets": 9
+          },
+          {
+            "name": "RAND",
+            "tickets": 8
+          }
+        ]
+      }
+    }
+  },
+  "flow": {
+    "available": true,
+    "start": "2025-10-01",
+    "window_start": "2024-01-01",
+    "workflow_change": "2026-05-20",
+    "periods": {
+      "before_team": {
+        "n": 775,
+        "per_month": 36.9,
+        "median_days": 12.13,
+        "mean_days": 15.26,
+        "rework_rate": 0.405,
+        "delivered": 845,
+        "delivered_per_month": 40.3
+      },
+      "after_team": {
+        "n": 605,
+        "per_month": 44.4,
+        "median_days": 3.23,
+        "mean_days": 10.7,
+        "rework_rate": 0.398,
+        "delivered": 799,
+        "delivered_per_month": 58.6
+      },
+      "after_others": {
+        "n": 381,
+        "per_month": 27.9,
+        "median_days": 4.92,
+        "mean_days": 12.66,
+        "rework_rate": 0.441,
+        "delivered": 575,
+        "delivered_per_month": 42.2
+      },
+      "me": {
+        "n": 224,
+        "per_month": 16.4,
+        "median_days": 1.8,
+        "mean_days": 7.36,
+        "rework_rate": 0.326,
+        "delivered": 224,
+        "delivered_per_month": 16.4
+      }
+    },
+    "eras": {
+      "old": {
+        "from": "2025-10-01",
+        "to": "2026-05-20",
+        "team": {
+          "n": 370,
+          "per_month": 48.8,
+          "median_days": 4.17,
+          "mean_days": 10.5,
+          "rework_rate": 0.4,
+          "delivered": 429,
+          "delivered_per_month": 56.5
+        },
+        "me": {
+          "n": 153,
+          "per_month": 20.2,
+          "median_days": 1.97,
+          "mean_days": 6.94,
+          "rework_rate": 0.32,
+          "delivered": 153,
+          "delivered_per_month": 20.2
+        },
+        "others": {
+          "n": 217,
+          "per_month": 28.6,
+          "median_days": 6.21,
+          "mean_days": 13.01,
+          "rework_rate": 0.456,
+          "delivered": 276,
+          "delivered_per_month": 36.4
+        },
+        "days_faster_total": 648.7
+      },
+      "new": {
+        "from": "2026-05-20",
+        "to": "2026-11-21",
+        "team": {
+          "n": 235,
+          "per_month": 38.7,
+          "median_days": 1.06,
+          "mean_days": 11.0,
+          "rework_rate": 0.396,
+          "delivered": 370,
+          "delivered_per_month": 60.9
+        },
+        "me": {
+          "n": 71,
+          "per_month": 11.7,
+          "median_days": 1.06,
+          "mean_days": 8.25,
+          "rework_rate": 0.338,
+          "delivered": 71,
+          "delivered_per_month": 11.7
+        },
+        "others": {
+          "n": 164,
+          "per_month": 27.0,
+          "median_days": 1.07,
+          "mean_days": 12.2,
+          "rework_rate": 0.421,
+          "delivered": 299,
+          "delivered_per_month": 49.2
+        },
+        "days_faster_total": 0.7
+      }
+    },
+    "monthly": [
+      {
+        "month": "2024-01",
+        "delivered_mine": 0,
+        "delivered_others": 45,
+        "n_all": 45,
+        "median_all": 6.78,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 45,
+        "median_others": 6.78
+      },
+      {
+        "month": "2024-02",
+        "delivered_mine": 0,
+        "delivered_others": 34,
+        "n_all": 34,
+        "median_all": 6.49,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 34,
+        "median_others": 6.49
+      },
+      {
+        "month": "2024-03",
+        "delivered_mine": 0,
+        "delivered_others": 44,
+        "n_all": 41,
+        "median_all": 7.1,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 41,
+        "median_others": 7.1
+      },
+      {
+        "month": "2024-04",
+        "delivered_mine": 0,
+        "delivered_others": 33,
+        "n_all": 34,
+        "median_all": 13.84,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 34,
+        "median_others": 13.84
+      },
+      {
+        "month": "2024-05",
+        "delivered_mine": 0,
+        "delivered_others": 47,
+        "n_all": 43,
+        "median_all": 14.24,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 43,
+        "median_others": 14.24
+      },
+      {
+        "month": "2024-06",
+        "delivered_mine": 0,
+        "delivered_others": 51,
+        "n_all": 42,
+        "median_all": 11.93,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 42,
+        "median_others": 11.93
+      },
+      {
+        "month": "2024-07",
+        "delivered_mine": 0,
+        "delivered_others": 32,
+        "n_all": 24,
+        "median_all": 9.34,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 24,
+        "median_others": 9.34
+      },
+      {
+        "month": "2024-08",
+        "delivered_mine": 0,
+        "delivered_others": 50,
+        "n_all": 46,
+        "median_all": 20.11,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 46,
+        "median_others": 20.11
+      },
+      {
+        "month": "2024-09",
+        "delivered_mine": 0,
+        "delivered_others": 45,
+        "n_all": 34,
+        "median_all": 6.94,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 34,
+        "median_others": 6.94
+      },
+      {
+        "month": "2024-10",
+        "delivered_mine": 0,
+        "delivered_others": 40,
+        "n_all": 37,
+        "median_all": 11.75,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 37,
+        "median_others": 11.75
+      },
+      {
+        "month": "2024-11",
+        "delivered_mine": 0,
+        "delivered_others": 31,
+        "n_all": 32,
+        "median_all": 12.08,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 32,
+        "median_others": 12.08
+      },
+      {
+        "month": "2024-12",
+        "delivered_mine": 0,
+        "delivered_others": 36,
+        "n_all": 32,
+        "median_all": 16.03,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 32,
+        "median_others": 16.03
+      },
+      {
+        "month": "2025-01",
+        "delivered_mine": 0,
+        "delivered_others": 31,
+        "n_all": 34,
+        "median_all": 18.83,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 34,
+        "median_others": 18.83
+      },
+      {
+        "month": "2025-02",
+        "delivered_mine": 0,
+        "delivered_others": 42,
+        "n_all": 37,
+        "median_all": 12.56,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 37,
+        "median_others": 12.56
+      },
+      {
+        "month": "2025-03",
+        "delivered_mine": 0,
+        "delivered_others": 30,
+        "n_all": 32,
+        "median_all": 13.95,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 32,
+        "median_others": 13.95
+      },
+      {
+        "month": "2025-04",
+        "delivered_mine": 0,
+        "delivered_others": 47,
+        "n_all": 47,
+        "median_all": 15.74,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 47,
+        "median_others": 15.74
+      },
+      {
+        "month": "2025-05",
+        "delivered_mine": 0,
+        "delivered_others": 55,
+        "n_all": 43,
+        "median_all": 14.04,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 43,
+        "median_others": 14.04
+      },
+      {
+        "month": "2025-06",
+        "delivered_mine": 0,
+        "delivered_others": 32,
+        "n_all": 32,
+        "median_all": 2.84,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 32,
+        "median_others": 2.84
+      },
+      {
+        "month": "2025-07",
+        "delivered_mine": 0,
+        "delivered_others": 39,
+        "n_all": 35,
+        "median_all": 14.9,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 35,
+        "median_others": 14.9
+      },
+      {
+        "month": "2025-08",
+        "delivered_mine": 0,
+        "delivered_others": 43,
+        "n_all": 34,
+        "median_all": 7.13,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 34,
+        "median_others": 7.13
+      },
+      {
+        "month": "2025-09",
+        "delivered_mine": 0,
+        "delivered_others": 38,
+        "n_all": 37,
+        "median_all": 1.95,
+        "n_mine": 0,
+        "median_mine": null,
+        "n_others": 37,
+        "median_others": 1.95
+      },
+      {
+        "month": "2025-10",
+        "delivered_mine": 1,
+        "delivered_others": 56,
+        "n_all": 59,
+        "median_all": 10.13,
+        "n_mine": 3,
+        "median_mine": 3.64,
+        "n_others": 56,
+        "median_others": 10.49
+      },
+      {
+        "month": "2025-11",
+        "delivered_mine": 17,
+        "delivered_others": 39,
+        "n_all": 52,
+        "median_all": 6.09,
+        "n_mine": 22,
+        "median_mine": 5.09,
+        "n_others": 30,
+        "median_others": 10.89
+      },
+      {
+        "month": "2025-12",
+        "delivered_mine": 24,
+        "delivered_others": 35,
+        "n_all": 32,
+        "median_all": 3.11,
+        "n_mine": 19,
+        "median_mine": 2.23,
+        "n_others": 13,
+        "median_others": 6.32
+      },
+      {
+        "month": "2026-01",
+        "delivered_mine": 20,
+        "delivered_others": 24,
+        "n_all": 39,
+        "median_all": 2.04,
+        "n_mine": 22,
+        "median_mine": 1.2,
+        "n_others": 17,
+        "median_others": 2.14
+      },
+      {
+        "month": "2026-02",
+        "delivered_mine": 14,
+        "delivered_others": 19,
+        "n_all": 27,
+        "median_all": 1.09,
+        "n_mine": 14,
+        "median_mine": 0.74,
+        "n_others": 13,
+        "median_others": 1.96
+      },
+      {
+        "month": "2026-03",
+        "delivered_mine": 30,
+        "delivered_others": 38,
+        "n_all": 62,
+        "median_all": 2.13,
+        "n_mine": 27,
+        "median_mine": 0.97,
+        "n_others": 35,
+        "median_others": 4.86
+      },
+      {
+        "month": "2026-04",
+        "delivered_mine": 33,
+        "delivered_others": 40,
+        "n_all": 73,
+        "median_all": 3.23,
+        "n_mine": 34,
+        "median_mine": 2.01,
+        "n_others": 39,
+        "median_others": 4.96
+      },
+      {
+        "month": "2026-05",
+        "delivered_mine": 16,
+        "delivered_others": 43,
+        "n_all": 44,
+        "median_all": 7.34,
+        "n_mine": 16,
+        "median_mine": 6.55,
+        "n_others": 28,
+        "median_others": 9.19
+      },
+      {
+        "month": "2026-06",
+        "delivered_mine": 22,
+        "delivered_others": 60,
+        "n_all": 32,
+        "median_all": 1.89,
+        "n_mine": 15,
+        "median_mine": 0.09,
+        "n_others": 17,
+        "median_others": 3.93
+      },
+      {
+        "month": "2026-07",
+        "delivered_mine": 6,
+        "delivered_others": 45,
+        "n_all": 34,
+        "median_all": 1.11,
+        "n_mine": 8,
+        "median_mine": 8.06,
+        "n_others": 26,
+        "median_others": 0.91
+      },
+      {
+        "month": "2026-08",
+        "delivered_mine": 9,
+        "delivered_others": 50,
+        "n_all": 38,
+        "median_all": 2.85,
+        "n_mine": 9,
+        "median_mine": 1.73,
+        "n_others": 29,
+        "median_others": 2.88
+      },
+      {
+        "month": "2026-09",
+        "delivered_mine": 19,
+        "delivered_others": 55,
+        "n_all": 53,
+        "median_all": 0.92,
+        "n_mine": 22,
+        "median_mine": 1.04,
+        "n_others": 31,
+        "median_others": 0.83
+      },
+      {
+        "month": "2026-10",
+        "delivered_mine": 9,
+        "delivered_others": 44,
+        "n_all": 35,
+        "median_all": 0.8,
+        "n_mine": 8,
+        "median_mine": 0.98,
+        "n_others": 27,
+        "median_others": 0.77
+      },
+      {
+        "month": "2026-11",
+        "delivered_mine": 4,
+        "delivered_others": 27,
+        "n_all": 25,
+        "median_all": 3.8,
+        "n_mine": 5,
+        "median_mine": 3.02,
+        "n_others": 20,
+        "median_others": 3.92
+      }
+    ],
+    "time_saved_days": {
+      "total_days_vs_others": 649.4
+    },
+    "ignored_under_1h": 421
+  }
+}

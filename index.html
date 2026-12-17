@@ -1,0 +1,823 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2026 Impact Dashboard</title>
+<style>
+  :root {
+    color-scheme: light;
+    --bg: #f6f6f4; --surface: #fcfcfb; --line: #e2e1dc; --grid: #ecebe7;
+    --text: #0b0b0b; --text-2: #52514e; --muted: #75746f;
+    --s1: #2a78d6; --s2: #eb6834; --s3: #1baf7a;
+    --good: #0a7a3d; --warn: #b4540a; --accent-soft: #e4effc;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --bg: #121211; --surface: #1a1a19; --line: #34332f; --grid: #2a2a27;
+      --text: #f0efec; --text-2: #c3c2b7; --muted: #98978f;
+      --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+      --good: #4cc27d; --warn: #f09a52; --accent-soft: #1f3250;
+    }
+  }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --line: #34332f; --grid: #2a2a27;
+    --text: #f0efec; --text-2: #c3c2b7; --muted: #98978f;
+    --s1: #3987e5; --s2: #d95926; --s3: #199e70;
+    --good: #4cc27d; --warn: #f09a52; --accent-soft: #1f3250;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--text);
+    font: 15px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; }
+  main { max-width: 1080px; margin: 0 auto; padding: 24px 16px 64px; }
+  header h1 { font-size: 24px; margin: 0 0 2px; }
+  header p { margin: 0; color: var(--text-2); font-size: 14px; }
+  .controls { display: flex; flex-wrap: wrap; gap: 12px 28px; align-items: flex-end; margin: 20px 0 8px; }
+  .ctl { display: flex; flex-direction: column; gap: 4px; }
+  select { font: inherit; font-size: 14px; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line);
+    background: var(--surface); color: var(--text); min-width: 210px; }
+  select:focus-visible, .btn:focus-visible, .seg button:focus-visible { outline: 2px solid var(--s1); outline-offset: 2px; }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 6px; }
+  .seg button, .btn { font: inherit; font-size: 14px; padding: 6px 14px; border-radius: 999px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--text); cursor: pointer; }
+  .seg button[aria-pressed="true"] { background: var(--s1); border-color: var(--s1); color: #fff; }
+  .label { display: block; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; margin-bottom: 4px; }
+  .ctl .label { margin-bottom: 0; }
+  .hint { color: var(--text-2); font-size: 13px; margin: 4px 0 20px; }
+  section { background: var(--surface); border: 1px solid var(--line); border-radius: 12px;
+    padding: 18px 20px; margin-bottom: 16px; }
+  h2 { font-size: 17px; margin: 0 0 2px; }
+  h3.ch { font-size: 14px; margin: 18px 0 6px; }
+  .sub { color: var(--text-2); font-size: 13px; margin: 0 0 14px; }
+
+  /* before / after cards */
+  .bcards { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 12px; margin-bottom: 18px; }
+  .bcard { border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; background: var(--bg); }
+  .bcard .bt { font-weight: 600; font-size: 14px; }
+  .bcard .bt small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  .bcols { display: flex; align-items: flex-end; gap: 14px; margin: 10px 0 8px; }
+  .bcols .lab { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--muted); }
+  .bcols .big { font-size: 28px; font-weight: 650; line-height: 1.1; }
+  .bcols .before .big { color: var(--text-2); font-weight: 500; }
+  .bcols .arr { color: var(--muted); font-size: 20px; padding-bottom: 4px; }
+  .mine { font-size: 13px; color: var(--text-2); margin-top: 8px; }
+  .mine::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px; background: var(--s2); margin-right: 6px; }
+  .chip { display: inline-block; padding: 2px 10px; border-radius: 999px; font-size: 12px; font-weight: 600; white-space: nowrap; }
+  .chip.good { background: color-mix(in srgb, var(--good) 16%, transparent); color: var(--good); }
+  .chip.bad { background: color-mix(in srgb, var(--warn) 18%, transparent); color: var(--warn); }
+  .chip.flat { background: var(--grid); color: var(--text-2); }
+
+  /* comparison table */
+  table.ba { border-collapse: separate; border-spacing: 0; width: 100%; font-size: 14px; }
+  table.ba th, table.ba td { padding: 10px 12px; border-top: 1px solid var(--grid); text-align: center; vertical-align: middle; }
+  table.ba th { border-top: 0; font-weight: 600; font-size: 13px; vertical-align: bottom; }
+  table.ba th small { display: block; font-weight: 400; color: var(--muted); font-size: 11px; }
+  table.ba th:first-child, table.ba td:first-child { text-align: left; }
+  table.ba td.metric { font-weight: 600; }
+  table.ba td.metric small { display: block; font-weight: 400; color: var(--muted); font-size: 12px; }
+  table.ba .before { background: color-mix(in srgb, var(--text) 4%, transparent); color: var(--text-2); }
+  table.ba .me { background: color-mix(in srgb, var(--s2) 13%, transparent); }
+  table.ba th.me { box-shadow: inset 0 3px 0 var(--s2); }
+  table.ba th.team { box-shadow: inset 0 3px 0 var(--s1); }
+  table.ba th.before { box-shadow: inset 0 3px 0 var(--muted); }
+  table.ba td.val { font-size: 18px; font-weight: 600; font-variant-numeric: tabular-nums; }
+  table.ba td.before.val { font-weight: 500; }
+  .chipline { margin-top: 4px; font-size: 12px; font-weight: 400; }
+  .mysub { display: block; font-size: 12px; font-weight: 400; color: var(--muted); }
+  .bcols .mid { display: flex; flex-direction: column; align-items: center; gap: 2px; padding-bottom: 2px; }
+  .bcols .mid .arr { padding: 0; line-height: 1; }
+  table.ba td.since { position: relative; }
+  .straddle { position: absolute; left: 0; top: 50%; transform: translate(-50%, -50%); z-index: 1; font-size: 12px; font-weight: 600; }
+  .straddle .chip { background: var(--surface); border: 1px solid currentColor; box-shadow: 0 0 0 3px var(--surface); }
+  .bwrap { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .bchip { display: inline-flex; align-items: center; gap: 6px; font-size: 14px; font-weight: 400; color: var(--muted); }
+  .na { color: var(--muted); font-weight: 400; }
+  .scroll { overflow-x: auto; }
+
+
+  /* wrapped */
+  .wbtn { font: inherit; font-weight: 700; font-size: 15px; padding: 10px 20px; border-radius: 999px; border: 0; cursor: pointer;
+    color: #111; background: linear-gradient(90deg, #ff9a3c, #ff4fa3 55%, #8f6bff); box-shadow: 0 4px 16px rgba(255,79,163,.35); position: absolute; top: 0; right: 0; transition: transform .2s, box-shadow .2s; }
+  .wbtn:hover { transform: translateY(-2px) scale(1.04); box-shadow: 0 8px 24px rgba(255,79,163,.5); }
+  header { position: relative; padding-right: 190px; min-height: 48px; }
+  @media (max-width: 640px) { header { padding-right: 0; padding-top: 52px; } }
+  .wbtn:hover { filter: brightness(1.08); }
+  .wbtn:focus-visible { outline: 3px solid var(--s1); outline-offset: 3px; }
+  #wrap { position: fixed; inset: 0; z-index: 100; display: none; color: #fff; font-family: inherit; overflow: hidden; }
+  #wrap.on { display: block; }
+  #wrap .wbg { position: absolute; inset: 0; transition: background .6s; overflow: hidden; }
+  #wrap .wbg::after { content: ""; position: absolute; inset: 0; background: radial-gradient(120% 90% at 50% 120%, rgba(0,0,0,.35), transparent 60%); }
+  #wrap .blob { position: absolute; border-radius: 50%; filter: blur(60px); opacity: .55; mix-blend-mode: soft-light; background: #fff; will-change: transform; }
+  #wrap .blob.a { width: 60vmax; height: 60vmax; left: -20vmax; top: -25vmax; animation: drift1 16s ease-in-out infinite alternate; }
+  #wrap .blob.b { width: 50vmax; height: 50vmax; right: -18vmax; bottom: -22vmax; animation: drift2 19s ease-in-out infinite alternate; }
+  #wrap .blob.c { width: 28vmax; height: 28vmax; left: 45%; top: 30%; opacity: .3; animation: drift3 13s ease-in-out infinite alternate; }
+  @keyframes drift1 { to { transform: translate(18vmax, 14vmax) scale(1.2); } }
+  @keyframes drift2 { to { transform: translate(-16vmax, -12vmax) scale(1.15); } }
+  @keyframes drift3 { to { transform: translate(-20vmax, 12vmax) scale(.8); } }
+  #wrap .wbar i b.run { animation: wfill var(--dur, 7s) linear forwards; }
+  #wrap .wbar.paused i b.run { animation-play-state: paused; }
+  @keyframes wfill { from { width: 0; } to { width: 100%; } }
+  #wrap .wlist .wb b { transform-origin: left; animation: wgrow .9s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(.5s + var(--i) * .12s); }
+  @keyframes wgrow { from { transform: scaleX(0); } to { transform: none; } }
+  #wrap .wlist li { animation: wup .5s both; animation-delay: calc(.35s + var(--i) * .1s); }
+  #wrap .wbig { text-shadow: 0 6px 40px rgba(0,0,0,.28); }
+  #wrap .wbig.pop { animation: wpop .8s cubic-bezier(.2,1.4,.4,1) both; }
+  @keyframes wpop { from { opacity: 0; transform: scale(.6) rotate(-3deg); } to { opacity: 1; transform: none; } }
+  #wrap .wcount { position: absolute; top: 34px; left: 20px; z-index: 3; font-size: 12px; font-weight: 700; letter-spacing: .1em; opacity: .75; }
+  #wrap .conf { position: absolute; top: -20px; width: 10px; height: 16px; border-radius: 2px; z-index: 1; animation: wfall linear forwards; }
+  @keyframes wfall { to { transform: translateY(110vh) rotate(720deg); } }
+  #wrap .wbar { position: absolute; top: 14px; left: 16px; right: 16px; display: flex; gap: 5px; z-index: 3; }
+  #wrap .wbar i { flex: 1; height: 4px; border-radius: 2px; background: rgba(255,255,255,.3); overflow: hidden; }
+  #wrap .wbar i b { display: block; height: 100%; width: 0; background: #fff; }
+  #wrap .wbar i.done b { width: 100%; }
+  #wrap .wclose { position: absolute; top: 28px; right: 18px; z-index: 4; background: rgba(0,0,0,.25); color: #fff; border: 0;
+    font-size: 22px; line-height: 1; width: 40px; height: 40px; border-radius: 50%; cursor: pointer; }
+  #wrap .wnav { position: absolute; top: 60px; bottom: 0; width: 35%; z-index: 2; background: none; border: 0; cursor: pointer; }
+  #wrap .wnav.l { left: 0; } #wrap .wnav.r { right: 0; width: 65%; }
+  #wrap .wstage { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: center;
+    padding: 80px max(24px, 8vw) 60px; max-width: 920px; margin: 0 auto; }
+  #wrap .wk { font-size: 14px; letter-spacing: .14em; text-transform: uppercase; opacity: .85; font-weight: 700; margin-bottom: 14px; }
+  #wrap .wbig { font-size: clamp(56px, 15vw, 150px); line-height: .95; font-weight: 900; letter-spacing: -.03em; margin: 0 0 18px; overflow-wrap: anywhere; }
+  #wrap .wbig.long { font-size: clamp(40px, 9vw, 96px); }
+  #wrap .wtxt { font-size: clamp(20px, 3.6vw, 32px); line-height: 1.25; font-weight: 600; max-width: 22em; margin: 0; }
+  #wrap .wtxt small { display: block; margin-top: 14px; font-size: 16px; font-weight: 500; opacity: .85; }
+  #wrap .wlist { list-style: none; padding: 0; margin: 18px 0 0; display: grid; gap: 12px; max-width: 640px; }
+  #wrap .wlist li { display: grid; grid-template-columns: 34px 1fr auto; align-items: center; gap: 12px; font-size: clamp(18px, 3vw, 26px); font-weight: 700; }
+  #wrap .wlist .rk { font-size: 28px; opacity: .8; }
+  #wrap .wlist .wb { grid-column: 2 / 4; height: 8px; border-radius: 4px; background: rgba(255,255,255,.25); overflow: hidden; margin-top: -6px; }
+  #wrap .wlist .wb b { display: block; height: 100%; background: #fff; border-radius: 4px; }
+  #wrap .wlist .nm { overflow-wrap: anywhere; }
+  #wrap .wfoot { position: absolute; bottom: 18px; left: 0; right: 0; text-align: center; font-size: 12px; opacity: .7; z-index: 1; }
+  #wrap .wstage > * { animation: wup .7s cubic-bezier(.2,.8,.2,1) both; }
+  #wrap .wstage > *:nth-child(2) { animation-delay: .12s; } #wrap .wstage > *:nth-child(3) { animation-delay: .26s; }
+  #wrap .wstage > *:nth-child(4) { animation-delay: .4s; }
+  @keyframes wup { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: none; } }
+  #wrap.nomo *, #wrap.nomo *::before { animation: none !important; } #wrap.nomo .wbg { transition: none; }
+  #wrap .wmotion { position: absolute; top: 28px; right: 66px; z-index: 4; background: rgba(0,0,0,.25); color: #fff; border: 0; font: inherit; font-size: 12px; font-weight: 700; height: 40px; padding: 0 14px; border-radius: 20px; cursor: pointer; }
+
+  .tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 16px; }
+  .tile { background: var(--bg); border: 1px solid var(--line); border-radius: 12px; padding: 14px 16px; }
+  .tile .v { font-size: 26px; font-weight: 650; line-height: 1.15; }
+  .tile .k { font-size: 13px; color: var(--text-2); }
+  .tile .n { font-size: 12px; color: var(--muted); margin-top: 2px; }
+  .share { display: grid; grid-template-columns: minmax(150px, 1.1fr) 3fr minmax(140px, 1.2fr); gap: 6px 16px;
+    align-items: center; padding: 10px 0; border-top: 1px solid var(--grid); }
+  .share:first-of-type { border-top: 0; }
+  .share .name { font-weight: 600; }
+  .share .cnt { color: var(--text-2); font-size: 13px; }
+  .bar { position: relative; height: 12px; background: var(--grid); border-radius: 6px; }
+  .bar i { position: absolute; left: 0; top: 0; bottom: 0; background: var(--s1); border-radius: 6px 4px 4px 6px; min-width: 2px; }
+  .bar b { position: absolute; top: -4px; bottom: -4px; width: 2px; background: var(--text); }
+  .stat { text-align: right; font-size: 13px; }
+  .stat strong { font-size: 16px; }
+  .below { color: var(--warn); } .above { color: var(--good); } .equal { color: var(--text-2); }
+  .legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 13px; color: var(--text-2); margin-bottom: 8px; }
+  .legend span::before { content: ""; display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+    margin-right: 6px; background: var(--c); vertical-align: -1px; }
+  svg text { fill: var(--text-2); font-size: 12px; font-family: inherit; }
+  svg .val { fill: var(--text); font-weight: 600; }
+  svg .grid { stroke: var(--grid); }
+  svg .hit { fill: transparent; }
+  svg .hit:hover { fill: color-mix(in srgb, var(--text) 6%, transparent); }
+  #tip { position: fixed; pointer-events: none; background: var(--text); color: var(--bg); padding: 6px 10px;
+    border-radius: 6px; font-size: 12px; line-height: 1.4; opacity: 0; z-index: 10; max-width: 260px; }
+  table.plain { border-collapse: collapse; width: 100%; font-size: 13px; }
+  table.plain th, table.plain td { text-align: left; padding: 6px 8px; border-top: 1px solid var(--grid); }
+  table.plain th { color: var(--muted); font-weight: 500; border-top: 0; }
+  table.plain td.num, table.plain th.num { text-align: right; font-variant-numeric: tabular-nums; }
+  details summary { cursor: pointer; font-size: 13px; color: var(--text-2); margin-top: 12px; }
+  .tp { display: grid; grid-template-columns: repeat(auto-fit, minmax(290px, 1fr)); gap: 16px; }
+  .tp h3 { font-size: 15px; margin: 0 0 6px; padding: 2px 4px; border-radius: 4px; }
+  .tp [contenteditable] { outline: none; }
+  .tp [contenteditable]:hover, .tp [contenteditable]:focus { background: var(--accent-soft); }
+  .tp .body { min-height: 120px; padding: 6px 8px; border: 1px dashed var(--line); border-radius: 8px; font-size: 14px; }
+  .tp .body ul { margin: 0; padding-left: 18px; }
+  .note { font-size: 12px; color: var(--muted); margin-top: 10px; }
+  #err { background: #fdecea; color: #7a1b13; padding: 12px 16px; border-radius: 8px; display: none; margin-bottom: 16px; }
+  @media (max-width: 640px) { .share { grid-template-columns: 1fr; } .stat { text-align: left; } }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title">2026 Impact Dashboard</h1>
+    <p id="meta"></p>
+    <button class="wbtn" id="wrapBtn" type="button">My 2026 Wrapped</button>
+  </header>
+  <div id="err"></div>
+
+  <div class="controls">
+    <label class="ctl"><span class="label">Role</span>
+      <select id="roleSel" aria-label="Role">
+        <option value="all">All roles</option>
+        <option value="developer">Developer</option>
+        <option value="qa">QA</option>
+        <option value="reporter">Reporter</option>
+      </select></label>
+    <label class="ctl" id="viewWrap"><span class="label">Compare</span>
+      <select id="viewSel" aria-label="Compare">
+        <option value="ba">Before vs. after I joined</option>
+        <option value="since">Since I joined only</option>
+      </select></label>
+    <div id="baseWrap"><span class="label">Baseline</span>
+      <span class="seg" id="base" role="group" aria-label="Baseline">
+        <button data-b="group" aria-pressed="true">Equal share by role group</button>
+        <button data-b="team" aria-pressed="false">Equal share across team of 7</button>
+      </span></div>
+  </div>
+  <p class="hint" id="hint"></p>
+
+  <!-- 1. BEFORE vs AFTER -->
+  <section id="baSec" style="display:none">
+    <h2 id="baTitle">Before vs. after I joined</h2>
+    <p class="sub" id="baSub"></p>
+    <div class="bcards" id="baCards"></div>
+    <div class="scroll"><table class="ba" id="baTable"></table></div>
+    <details><summary>How to read this</summary><p class="note" id="baNote"></p></details>
+  </section>
+
+  <!-- 2. DELIVERY CHARTS -->
+  <section id="flowSec" style="display:none">
+    <h2>Delivery speed and throughput</h2>
+    <p class="sub" id="flowSub"></p>
+    <h3 class="ch">CDRs delivered per month</h3>
+    <div class="legend" id="fLegendA"></div>
+    <div id="flowA"></div>
+    <h3 class="ch">Median days from Implement to Test, whole team, by month</h3>
+    <div class="legend" id="fLegendB"></div>
+    <div id="flowB"></div>
+    <p class="note" id="flowBNote"></p>
+  </section>
+
+  <!-- 3. SHARE OF WORK -->
+  <section>
+    <h2 id="shareTitle">Share of work</h2>
+    <p class="sub" id="shareSub"></p>
+    <div id="shares"></div>
+    <p class="note">The black tick marks an equal share. Baselines are anonymized: team size only, no individual teammate data is fetched or stored.</p>
+  </section>
+
+  <section>
+    <h2 id="qTitle">Tickets by quarter</h2>
+    <p class="sub" id="qSub"></p>
+    <div id="qChart"></div>
+  </section>
+
+  <section>
+    <h2>Talking points</h2>
+    <p class="sub">Click any heading or text to edit. Saved in this browser. Headings follow last year's self-eval form.</p>
+    <div class="tp" id="tp"></div>
+    <p><button class="btn" id="resetTp">Reset to starter points</button></p>
+  </section>
+</main>
+<div id="wrap" role="dialog" aria-modal="true" aria-label="2026 Wrapped">
+  <div class="wbg" id="wbg"><span class="blob a"></span><span class="blob b"></span><span class="blob c"></span></div>
+  <div class="wcount" id="wcount"></div>
+  <div class="wbar" id="wbar"></div>
+  <button class="wmotion" id="wmotion" type="button"></button>
+  <button class="wclose" id="wclose" aria-label="Close">×</button>
+  <button class="wnav l" id="wprev" aria-label="Previous"></button>
+  <button class="wnav r" id="wnext" aria-label="Next"></button>
+  <div class="wstage" id="wstage" aria-live="polite"></div>
+  <div class="wfoot">← → to move · Esc to close</div>
+</div>
+<div id="tip"></div>
+
+<script>
+const state = { role: "all", view: "ba", base: "group" };
+let D = null;
+const $ = id => document.getElementById(id);
+const pct = x => (x * 100).toFixed(x < 0.1 ? 1 : 0) + "%";
+const n0 = x => Math.round(x).toLocaleString();
+const h1 = x => (Math.round(x * 10) / 10).toLocaleString(undefined, { maximumFractionDigits: 1 });
+const d1 = x => x == null ? "n/a" : h1(x) + " d";
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const css = v => getComputedStyle(document.documentElement).getPropertyValue(v).trim();
+const dtOf = s => new Date(s + "T00:00:00");
+const fmtMonth = d => d.toLocaleDateString(undefined, { month: "short", year: "numeric" });
+const fmtDay = d => d.toLocaleDateString(undefined, { month: "short", day: "numeric" });
+const flowRole = () => ["all", "developer"].includes(state.role);
+
+function totals() {
+  const T = D.tempo, sum = k => T.months.reduce((a, m) => a + m[k], 0);
+  return { assigned: sum("assigned"), ts: sum("troubleshooting"), other: sum("other"),
+           all: sum("assigned") + sum("troubleshooting") + sum("other") };
+}
+
+// ---- change chips -----------------------------------------------------------
+// kind: "rate" (higher is better, % change), "days" (lower is better), "pts" (lower is better, percentage points)
+function chip(kind, a, b) {
+  if (a == null || b == null) return `<span class="chip flat">n/a</span>`;
+  let txt, cls;
+  if (kind === "rate") {
+    const ch = b ? a / b - 1 : 0;
+    cls = Math.abs(ch) < 0.05 ? "flat" : ch > 0 ? "good" : "bad";
+    txt = cls === "flat" ? "≈ same" : `${ch > 0 ? "▲ +" : "▼ −"}${Math.round(Math.abs(ch) * 100)}% ${ch > 0 ? "more" : "fewer"}`;
+  } else if (kind === "days") {
+    const df = a - b;
+    cls = Math.abs(df) < 0.15 ? "flat" : df < 0 ? "good" : "bad";
+    txt = cls === "flat" ? "≈ same" : `${df < 0 ? "▼ −" : "▲ +"}${h1(Math.abs(df))} d ${df < 0 ? "faster" : "slower"}`;
+  } else {
+    const df = (a - b) * 100;
+    cls = Math.abs(df) < 1 ? "flat" : df < 0 ? "good" : "bad";
+    txt = cls === "flat" ? "≈ same" : `${df < 0 ? "▼ −" : "▲ +"}${Math.round(Math.abs(df))} pts ${df < 0 ? "less" : "more"}`;
+  }
+  return `<span class="chip ${cls}">${txt}</span>`;
+}
+
+// ---- 1. before vs after -----------------------------------------------------
+function baRows() {
+  const F = D.flow, P = F.periods, E = F.eras || {};
+  const wf = F.workflow_change ? dtOf(F.workflow_change) : null;
+  const rows = [{
+    key: "deliv", title: "CDRs delivered", sub: "per month", kind: "rate", fmt: h1,
+    before: P.before_team.delivered_per_month, team: P.after_team.delivered_per_month,
+    me: P.me.delivered_per_month, others: P.after_others.delivered_per_month, meNote: "share",
+  }];
+  if (E.old && wf) {
+    rows.push({
+      key: "old", title: "Median time, Implement → Test", sub: `in days, old workflow (until ${fmtDay(wf)})`, kind: "days", fmt: d1,
+      before: P.before_team.median_days, team: E.old.team.median_days, me: E.old.me.median_days, others: E.old.others.median_days,
+    });
+    rows.push({
+      key: "new", title: "Median time, Implement → Test", sub: `in days, new workflow (since ${fmtDay(wf)})`, kind: "days", fmt: d1,
+      before: null, team: E.new.team.median_days, me: E.new.me.median_days, others: E.new.others.median_days,
+    });
+  } else {
+    rows.push({
+      key: "old", title: "Median time, Implement → Test", sub: "in days", kind: "days", fmt: d1,
+      before: P.before_team.median_days, team: P.after_team.median_days, me: P.me.median_days, others: P.after_others.median_days,
+    });
+  }
+  rows.push({
+    key: "rework", title: "Sent back from Test", sub: "% of tickets, at least once", kind: "pts",
+    fmt: x => x == null ? "n/a" : pct(x),
+    before: P.before_team.rework_rate, team: P.after_team.rework_rate, me: P.me.rework_rate, others: P.after_others.rework_rate,
+  });
+  return rows;
+}
+
+function myLine(r) {
+  if (r.meNote === "share") {
+    return `I delivered <strong>${r.fmt(r.me)}</strong> CDRs a month.`;
+  }
+  if (r.key === "rework") return `Share of my tickets sent back from Test: <strong>${r.fmt(r.me)}</strong>`;
+  return `My median time to complete a ticket: <strong>${r.fmt(r.me)}</strong>`;
+}
+function myCell(r) {
+  if (r.meNote === "share") {
+    const tot = r.team ? r.me / r.team : 0;
+    return `${r.fmt(r.me)}<small class="mysub">${pct(tot)} of team's total</small>`;
+  }
+  return r.fmt(r.me);
+}
+
+function renderBA() {
+  const sec = $("baSec"), F = D.flow;
+  const ok = F && F.available && flowRole();
+  sec.style.display = ok ? "" : "none";
+  if (!ok) return;
+  const ba = state.view === "ba";
+  const start = dtOf(F.start), prev = new Date(start.getFullYear(), start.getMonth() - 1, 1);
+  const rows = baRows();
+  $("baTitle").textContent = ba ? "Before vs. after I joined" : "Since I joined";
+  $("baSub").textContent = ba
+    ? `I joined in ${fmtMonth(start)}. Before = ${fmtMonth(dtOf(F.window_start))} to ${fmtMonth(prev)} (team, without me). Since = ${fmtMonth(start)} to today. Orange is me; green means better, amber means worse.`
+    : `${fmtMonth(start)} to today. Orange is me; the team column includes me.`;
+
+  const cardRows = rows.filter(r => r.key !== "new");
+  $("baCards").innerHTML = cardRows.map(r => `
+    <div class="bcard">
+      <div class="bt">${r.title}<small>${esc(r.sub)}</small></div>
+      <div class="bcols">
+        ${ba ? `<div class="before"><div class="lab">Before</div><div class="big">${r.fmt(r.before)}</div></div><div class="mid">${chip(r.kind, r.team, r.before)}<div class="arr">→</div></div>` : ""}
+        <div><div class="lab">Since${ba ? "" : " (team)"}</div><div class="big">${r.fmt(r.team)}</div></div>
+      </div>
+      <div class="mine">${myLine(r)}</div>
+    </div>`).join("");
+
+  const head = `<thead><tr><th>Metric</th>` +
+    (ba ? `<th class="before">Before I joined<small>team</small></th>` : "") +
+    `<th class="team">Since I joined<small>team, includes me</small></th>` +
+    `<th class="me">My contribution<small>my own work</small></th></tr></thead>`;
+  const body = rows.map(r => `<tr>
+      <td class="metric">${r.title}<small>${esc(r.sub)}</small></td>` +
+    (ba ? `<td class="val before">${r.before == null ? '<span class="na">n/a</span>' : r.fmt(r.before)}</td>` : "") +
+    `<td class="val since">${ba && r.before != null ? `<span class="straddle">${chip(r.kind, r.team, r.before)}</span>` : ""}${r.fmt(r.team)}</td>
+      <td class="val me">${myCell(r)}</td></tr>`).join("");
+  $("baTable").className = "ba" + (ba ? " hasch" : "");
+  $("baTable").innerHTML = head + `<tbody>${body}</tbody>`;
+
+  const wf = F.workflow_change ? dtOf(F.workflow_change) : null;
+  $("baNote").innerHTML =
+    `<strong>Delivered</strong> means a ticket reached Ready to Deliver or Closed after passing through Test. Mine = tickets I moved from Implement to Test. ` +
+    `<strong>Time</strong> is calendar days from first entering Implement to first moving to Test, so weekends and customer waits count; medians are used because a few stalled tickets inflate averages. ` +
+    `<strong>Workflow change:</strong> ${wf ? "on " + wf.toLocaleDateString(undefined, { month: "short", day: "numeric", year: "numeric" }) + ", " : ""}waiting time moved into a separate Ready to Implement status, which shortens Implement to Test for everyone. That is why time is split into old and new workflow rows and why the old and new workflow are shown separately. ` +
+    `<strong>Not attributed to me:</strong> the team-wide change between before and since also reflects headcount, ticket mix and the workflow change. ` +
+    `Hand-offs under one hour (${n0(F.ignored_under_1h)}) are excluded as bulk status moves. No individual teammates are shown.`;
+}
+
+// ---- chart helpers ----------------------------------------------------------
+const tip = $("tip");
+function showTip(e, html) {
+  tip.innerHTML = html; tip.style.opacity = 1;
+  const w = tip.offsetWidth;
+  tip.style.left = Math.min(innerWidth - w - 8, e.clientX + 12) + "px";
+  tip.style.top = (e.clientY + 14) + "px";
+}
+function hideTip() { tip.style.opacity = 0; }
+function bindTips(root) {
+  root.querySelectorAll("[data-tip]").forEach(el => {
+    el.addEventListener("mousemove", e => showTip(e, el.dataset.tip));
+    el.addEventListener("mouseleave", hideTip);
+  });
+}
+function niceMax(v) {
+  if (v <= 0) return 1;
+  const p = Math.pow(10, Math.floor(Math.log10(v))), f = v / p;
+  return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 5 ? 5 : 10) * p;
+}
+function marksSvg(marks, L, step, T, ph, W) {
+  return (marks || []).map((mk, k) => {
+    const x = L + step * (mk.idx + (mk.frac || 0)), right = x > W - 150;
+    return `<line x1="${x}" x2="${x}" y1="${T - 6}" y2="${T + ph}" stroke="${css("--text-2")}" stroke-dasharray="4 3"/>` +
+      `<text x="${right ? x - 4 : x + 4}" y="${T + 6 + k * 14}" text-anchor="${right ? "end" : "start"}" style="font-size:11px">${esc(mk.label)}</text>`;
+  }).join("");
+}
+
+// Stacked bar chart. series: [{key,color,label}], rows: [{label, vals:{key:n}, partial}]
+function barChart(el, rows, series, unit, opts = {}) {
+  const W = Math.max(320, el.clientWidth), H = 260, L = 40, R = 8, T = 18, B = 34;
+  const pw = W - L - R, ph = H - T - B;
+  const max = niceMax(Math.max(1, ...rows.map(r => series.reduce((a, s) => a + (r.vals[s.key] || 0), 0))));
+  const y = v => T + ph - (v / max) * ph;
+  const step = pw / rows.length, bw = Math.min(64, step * (opts.compact ? 0.78 : 0.62));
+  const every = opts.compact ? Math.ceil(rows.length / 9) : 1;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="${esc(unit || "count")} chart">`;
+  for (let i = 0; i <= 4; i++) {
+    const v = max * i / 4, yy = y(v);
+    s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${yy}" y2="${yy}"/><text x="${L - 6}" y="${yy + 4}" text-anchor="end">${n0(v)}</text>`;
+  }
+  rows.forEach((r, i) => {
+    const cx = L + step * i + step / 2, x = cx - bw / 2;
+    let acc = 0;
+    const tot = series.reduce((a, q) => a + (r.vals[q.key] || 0), 0);
+    const lines = series.map(q => `${q.label}: ${h1(r.vals[q.key] || 0)}`).join("<br>");
+    series.forEach((q, si) => {
+      const v = r.vals[q.key] || 0; if (!v) return;
+      const y0 = y(acc), y1 = y(acc + v), gap = acc > 0 ? 2 : 0;
+      const top = series.slice(si + 1).every(z => !(r.vals[z.key] || 0));
+      const hgt = Math.max(1, y0 - y1 - gap), rad = top ? 4 : 0;
+      s += `<path d="M${x},${y1 + hgt} V${y1 + rad} Q${x},${y1} ${x + rad},${y1} H${x + bw - rad} Q${x + bw},${y1} ${x + bw},${y1 + rad} V${y1 + hgt} Z" fill="${q.color}" opacity="${r.partial ? 0.55 : 1}"${r.partial ? ` stroke="${q.color}" stroke-dasharray="4 3"` : ""}/>`;
+      acc += v;
+    });
+    if (!opts.compact) s += `<text class="val" x="${cx}" y="${y(tot) - 6}" text-anchor="middle">${tot ? (unit === "h" ? h1(tot) : n0(tot)) : "0"}</text>`;
+    if (i % every === 0) s += `<text x="${cx}" y="${H - 14}" text-anchor="middle">${esc(r.label)}</text>`;
+    if (r.partial) s += `<text x="${cx}" y="${H - 2}" text-anchor="middle" style="font-size:11px">${esc(r.partial)}</text>`;
+    s += `<rect class="hit" x="${L + step * i}" y="${T}" width="${step}" height="${ph + 8}" data-tip="<strong>${esc(r.label)}</strong><br>${lines}<br>Total: ${unit === "h" ? h1(tot) + " h" : n0(tot)}${r.partial ? "<br>" + esc(r.partial) : ""}"/>`;
+  });
+  s += marksSvg(opts.marks, L, step, T, ph, W);
+  s += "</svg>";
+  el.innerHTML = s; bindTips(el);
+}
+
+// Single line whose colour can change per point. vals: [n|null], colors: [css], tips: [html]
+function lineChart(el, labels, vals, colors, tips, opts = {}) {
+  const W = Math.max(320, el.clientWidth), H = 270, L = 40, R = 12, T = 18, B = 30;
+  const pw = W - L - R, ph = H - T - B, step = pw / labels.length;
+  const max = niceMax(Math.max(1, ...vals.filter(v => v != null)));
+  const y = v => T + ph - (v / max) * ph, x = i => L + step * i + step / 2;
+  let s = `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="line chart">`;
+  (opts.bands || []).forEach(b => {
+    const x0 = L + step * b.from, x1 = L + step * b.to;
+    s += `<rect x="${x0}" y="${T}" width="${Math.max(0, x1 - x0)}" height="${ph}" fill="${b.fill}"/>` +
+         `<text x="${x0 + 6}" y="${T + ph - 8}" style="font-size:11px">${esc(b.label)}</text>`;
+  });
+  for (let i = 0; i <= 4; i++) {
+    const v = max * i / 4;
+    s += `<line class="grid" x1="${L}" x2="${W - R}" y1="${y(v)}" y2="${y(v)}"/><text x="${L - 6}" y="${y(v) + 4}" text-anchor="end">${h1(v)}</text>`;
+  }
+  const every = Math.ceil(labels.length / 10);
+  labels.forEach((l, i) => { if (i % every === 0) s += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle">${esc(l)}</text>`; });
+  s += marksSvg(opts.marks, L, step, T, ph, W);
+  for (let i = 1; i < vals.length; i++) {
+    if (vals[i] == null || vals[i - 1] == null) continue;
+    s += `<path d="M${x(i - 1)},${y(vals[i - 1])} L${x(i)},${y(vals[i])}" fill="none" stroke="${colors[i]}" stroke-width="2.5" stroke-linecap="round"/>`;
+  }
+  vals.forEach((v, i) => {
+    if (v != null) s += `<circle cx="${x(i)}" cy="${y(v)}" r="4" fill="${colors[i]}" stroke="${css("--surface")}" stroke-width="2"/>`;
+  });
+  labels.forEach((l, i) => {
+    s += `<rect class="hit" x="${L + step * i}" y="${T}" width="${step}" height="${ph}" data-tip="${esc(tips[i])}"/>`;
+  });
+  s += "</svg>";
+  el.innerHTML = s; bindTips(el);
+}
+
+// ---- 2. delivery charts -----------------------------------------------------
+function renderFlow() {
+  const sec = $("flowSec"), F = D.flow;
+  const ok = F && F.available && flowRole();
+  sec.style.display = ok ? "" : "none";
+  if (!ok) return;
+  const ba = state.view === "ba";
+  const wf = F.workflow_change ? dtOf(F.workflow_change) : null;
+  const startKey = F.start.slice(0, 7);
+  const months = ba ? F.monthly : F.monthly.filter(m => m.month >= startKey);
+  const lab = m => new Date(m + "-15").toLocaleDateString(undefined, { month: "short", year: "2-digit" });
+  const idxOf = key => months.findIndex(m => m.month === key.slice(0, 7));
+  const fracOf = d => (d.getDate() - 1) / new Date(d.getFullYear(), d.getMonth() + 1, 0).getDate();
+  $("flowSub").textContent = `Orange is me. ${ba ? "The dashed lines mark when I joined and when the workflow changed." : "Showing since I joined."}`;
+
+  const marks = [];
+  if (ba && idxOf(F.start) >= 0) marks.push({ idx: idxOf(F.start), frac: 0, label: "I joined" });
+  if (wf && idxOf(F.workflow_change) >= 0) marks.push({ idx: idxOf(F.workflow_change), frac: fracOf(wf), label: "Workflow change" });
+
+  // A: CDRs delivered per month, everyone else vs me
+  const seriesA = [{ key: "others", color: css("--s1"), label: "Everyone else (combined)" },
+                   { key: "mine", color: css("--s2"), label: "Me" }];
+  $("fLegendA").innerHTML = seriesA.map(q => `<span style="--c:${q.color}">${q.label}</span>`).join("");
+  barChart($("flowA"), months.map(m => ({ label: lab(m.month), vals: { others: m.delivered_others, mine: m.delivered_mine } })),
+    seriesA, "", { compact: true, marks });
+
+  // B: one line, team median; blue before I joined, orange from the month I joined
+  const blue = css("--s1"), orange = css("--s2");
+  const vals = months.map(m => m.n_all >= 3 ? m.median_all : null);
+  const colors = months.map(m => m.month >= startKey ? orange : blue);
+  const f = (v, n) => v == null ? "no data" : `${h1(v)} d (n=${n})`;
+  const tips = months.map(m => `<strong>${lab(m.month)}</strong><br>Whole team: ${f(m.median_all, m.n_all)}<br>Me: ${f(m.median_mine, m.n_mine)}<br>Everyone else: ${f(m.median_others, m.n_others)}`);
+  const bands = [];
+  if (wf && idxOf(F.workflow_change) >= 0) {
+    const pos = idxOf(F.workflow_change) + fracOf(wf);
+    bands.push({ from: 0, to: pos, label: "Old workflow: includes time waiting in queue", fill: "transparent" });
+    bands.push({ from: pos, to: months.length, label: "New workflow: queue time tracked separately", fill: "color-mix(in srgb, var(--text) 6%, transparent)" });
+  }
+  $("fLegendB").innerHTML = (ba ? `<span style="--c:${blue}">Team before I joined</span>` : "") +
+    `<span style="--c:${orange}">Team since I joined (includes me)</span>`;
+  lineChart($("flowB"), months.map(m => lab(m.month)), vals, colors, tips, { marks, bands });
+  $("flowBNote").textContent = "Months with fewer than 3 hand-offs are left blank. The drop after the workflow change affects everyone, so compare me with everyone else (hover a month, or see the table above) rather than reading the whole drop as one person's effect.";
+}
+
+// ---- 3. share of work -------------------------------------------------------
+function shareRows(role) {
+  const J = D.jira, t = J.totals, m = J.mine;
+  const dev = [
+    { name: "SQL scripts", mine: m.sql_scripts, total: t.sql_scripts, g: "script_dev" },
+    { name: "Reports", mine: m.reports, total: t.reports, g: "report_web" },
+    { name: "Web pages", mine: m.webpages, total: t.webpages, g: "report_web" },
+    { name: "Developer estimate sub-tasks", mine: m.est_dev, total: t.est_dev, g: "script_dev" },
+  ];
+  const qa = [{ name: "QA estimate sub-tasks", mine: m.est_qa, total: t.est_qa, g: "qa" }];
+  const repAll = { name: "Tickets reported (all CDRs)", mine: J.est_reported + J.non_est_reported,
+                   total: J.est_total + J.non_est_total, g: "reporter" };
+  const rep = [
+    repAll,
+    { name: "of which estimate sub-tasks", mine: J.est_reported, total: J.est_total, g: "reporter", sub: true },
+    { name: "of which all other CDRs", mine: J.non_est_reported, total: J.non_est_total, g: "reporter", sub: true },
+  ];
+  if (role === "developer") return dev;
+  if (role === "qa") return qa;
+  if (role === "reporter") return rep;
+  if (role === "all") return [...dev, ...qa, repAll];
+  return [];
+}
+const baseline = g => state.base === "team" ? 1 / D.team.total : 1 / D.team[g];
+
+function renderShares() {
+  const role = state.role, box = $("shares");
+  if (role === "troubleshooting") {
+    $("shareTitle").textContent = "Troubleshooting";
+    $("shareSub").textContent = "Troubleshooting is unassigned work, so there is no equal-share baseline. See the hours below.";
+    box.innerHTML = "";
+    return;
+  }
+  const bl = state.base === "team" ? `1/${D.team.total} of the team` : "an equal split within each role group";
+  const rows = shareRows(role), M = D.jira.mine;
+  const assigned = M.sql_scripts + M.reports + M.webpages + M.est_dev + M.est_qa;
+  const reported = D.jira.est_reported + D.jira.non_est_reported;
+  $("shareTitle").textContent = role === "reporter" ? `Here is the breakdown of the ${n0(reported)} CDR tickets I reported`
+    : role === "developer" ? `Here is the breakdown of the ${n0(assigned - M.est_qa)} developer CDR tickets I was assigned`
+    : role === "qa" ? `Here is the breakdown of the ${n0(M.est_qa)} QA estimate tickets I was assigned`
+    : `Here is the breakdown of the ${n0(assigned)} CDR tickets I was assigned in 2026`;
+  $("shareSub").textContent = `Created in 2026, compared against ${bl}.`;
+  box.innerHTML = rows.map(r => {
+    const share = r.total ? r.mine / r.total : 0, b = baseline(r.g);
+    const diff = share - b, cls = Math.abs(diff) < 0.02 ? "equal" : diff < 0 ? "below" : "above";
+    const word = cls === "equal" ? "≈ Equal share" : cls === "below" ? "▼ Below equal share" : "▲ Above equal share";
+    const grpNote = state.base === "team" ? "" : ` (split ${D.team[r.g]} ways)`;
+    return `<div class="share" ${r.sub ? 'style="opacity:.85"' : ""}>
+      <div><div class="name">${esc(r.name)}</div><div class="cnt">${n0(r.mine)} of ${n0(r.total)}</div></div>
+      <div class="bar" aria-hidden="true"><i style="width:${Math.min(100, share * 100)}%"></i><b style="left:${b * 100}%"></b></div>
+      <div class="stat"><strong>${pct(share)}</strong> <span class="${cls}">${word}</span><br>
+        <span class="cnt">equal share ${pct(b)}${grpNote} ≈ ${n0(r.total * b)}</span></div>
+    </div>`;
+  }).join("");
+}
+
+function renderQuarter() {
+  const J = D.jira, role = state.role, qs = J.quarters;
+  const asOf = new Date(D.as_of + "T00:00:00"), last = qs[qs.length - 1];
+  const partialLabel = "to " + fmtDay(asOf);
+  let data, unit, title, sub;
+  if (role === "troubleshooting") {
+    data = Object.fromEntries(qs.map(q => [q, D.tempo.troubleshooting_by_quarter[q] || 0]));
+    unit = "h"; title = "Troubleshooting hours by quarter";
+    sub = "Tempo hours on tickets I was never assigned. Tempo data starts Jan 2, 2026, so Q4'25 shows 0.";
+  } else {
+    data = J.by_quarter[role]; unit = "tickets";
+    const lbl = { all: "Tickets I was assigned or reported", developer: "Developer tickets I was assigned",
+      qa: "QA estimate sub-tasks I was assigned", reporter: "Tickets I reported" }[role];
+    title = lbl + ", by quarter created";
+    sub = role === "all" ? "All Jira projects, assigned at any point or reporter." : "CDR project only.";
+  }
+  const full = qs.slice(0, -1).filter(q => data[q] > 0);
+  let growth = "";
+  if (full.length >= 2) { const a = full[0], b = full[full.length - 1]; growth = ` Growth ${a} to ${b}: ${(data[b] / data[a]).toFixed(1)}×.`; }
+  $("qTitle").textContent = title;
+  $("qSub").textContent = sub + growth + ` ${last} is partial (${partialLabel}).`;
+  barChart($("qChart"), qs.map((q, i) => ({ label: q, vals: { v: data[q] || 0 }, partial: i === qs.length - 1 ? partialLabel : "" })),
+    [{ key: "v", color: css("--s1"), label: unit === "h" ? "Hours" : "Tickets" }], unit);
+}
+
+// ---- talking points ---------------------------------------------------------
+function starter() {
+  const J = D.jira, m = J.mine, t = J.totals, tt = totals(), q = J.by_quarter.all, qs = J.quarters;
+  const f = qs.slice(0, -1), F = D.flow, P = F && F.available ? F.periods : null, E = F && F.eras ? F.eras : {};
+  const flowBullets = [];
+  if (P) {
+    flowBullets.push(`Team CDRs delivered per month: ${h1(P.before_team.delivered_per_month)} before I joined, ${h1(P.after_team.delivered_per_month)} since; ${h1(P.me.delivered_per_month)} per month were mine.`);
+    if (E.old && E.new) flowBullets.push(`Old workflow: my median Implement to Test was ${d1(E.old.me.median_days)} vs ${d1(E.old.others.median_days)} for everyone else; in the new workflow it is ${d1(E.new.me.median_days)} vs ${d1(E.new.others.median_days)}, on par.`);
+  }
+  return [
+    { h: "What were your biggest accomplishments or areas you felt the most growth?", items: [
+      `Ticket volume grew from ${q[f[1]]} in ${f[1]} to ${q[f[f.length - 1]]} in ${f[f.length - 1]} (assigned or reporter).`,
+      `Touched ${n0(m.sql_scripts)} of ${n0(t.sql_scripts)} SQL scripts (${pct(m.sql_scripts / t.sql_scripts)}), plus ${m.reports} reports and ${m.webpages} web pages.`,
+      ...flowBullets,
+      `Logged ${n0(tt.all)} hours in Tempo since Jan 2.` ] },
+    { h: "What development goals or areas for improvement would you like to focus on over the next 6-12 months?", items: [
+      `Developer estimate sub-tasks: ${n0(m.est_dev)} of ${n0(t.est_dev)} (${pct(m.est_dev / t.est_dev)}), below an equal developer share of ${pct(1 / D.team.script_dev)}.`,
+      `Reporter work: ${n0(J.est_reported + J.non_est_reported)} tickets reported, ${n0(J.non_est_reported)} of ${n0(J.non_est_total)} non-estimate CDRs.`,
+      `Goal: say what I will do about the estimate gap.` ] },
+    { h: "What were your biggest challenges and how best can your manager support you in your growth and development?", items: [
+      `${h1(tt.ts)} h (${pct(tt.ts / tt.all)} of logged time) on ${D.tempo.troubleshooting_tickets} tickets I was never assigned.`,
+      `QA estimates: ${m.est_qa} of ${t.est_qa}, outside my primary role.`,
+      `Ask: what support would help most.` ] },
+  ];
+}
+const tpKey = () => "impact-dashboard-tp-v3";
+function loadTp() { try { const s = localStorage.getItem(tpKey()); if (s) return JSON.parse(s); } catch (e) {} return null; }
+function saveTp() {
+  const out = [...document.querySelectorAll(".tp > div")].map(d => ({
+    h: d.querySelector("h3").innerText.trim(), html: d.querySelector(".body").innerHTML }));
+  try { localStorage.setItem(tpKey(), JSON.stringify(out)); } catch (e) {}
+}
+function renderTp(reset) {
+  const saved = reset ? null : loadTp(), base = starter();
+  $("tp").innerHTML = base.map((b, i) => {
+    const h = saved && saved[i] ? saved[i].h : b.h;
+    const body = saved && saved[i] ? saved[i].html : "<ul>" + b.items.map(x => `<li>${esc(x)}</li>`).join("") + "</ul>";
+    return `<div><h3 contenteditable="true" spellcheck="false">${esc(h)}</h3><div class="body" contenteditable="true">${body}</div></div>`;
+  }).join("");
+  $("tp").oninput = saveTp;
+  if (reset) { try { localStorage.removeItem(tpKey()); } catch (e) {} }
+}
+
+
+// ---- Wrapped ----------------------------------------------------------------
+const WG = ["linear-gradient(135deg,#ff6a3d,#ff2e88)", "linear-gradient(135deg,#1db954,#0b6b4a)", "linear-gradient(135deg,#7b3fe4,#2a1a8f)",
+  "linear-gradient(135deg,#ffb100,#ff5e3a)", "linear-gradient(135deg,#00b7ff,#3a2bd9)", "linear-gradient(135deg,#ff4fa3,#7b2ff7)",
+  "linear-gradient(135deg,#12c2a0,#0a4f9c)", "linear-gradient(135deg,#f9d423,#e8590c)"];
+function wList(rows, unit) {
+  const mx = rows[0].v || 1;
+  return `<ul class="wlist">${rows.map((c, i) => `<li style="--i:${i}"><span class="rk">${i + 1}</span><span class="nm">${esc(c.name)}</span><span>${unit(c.v)}</span><span class="wb"><b style="width:${c.v / mx * 100}%"></b></span></li>`).join("")}</ul>`;
+}
+function wrappedSlides() {
+  const J = D.jira, M = J.mine, W = (D.tempo && D.tempo.wrapped) || null, F = D.flow && D.flow.available ? D.flow : null;
+  const S = [];
+  const add = (kicker, big, text, extra = "") => S.push({ kicker, big, text, extra });
+  const year = D.as_of.slice(0, 4);
+  add(`${D.person.split(" ")[0]}'s`, `${year} Wrapped`, "My year in tickets, hours and customer requests.");
+  const assigned = M.sql_scripts + M.reports + M.webpages + M.est_dev + M.est_qa;
+  const q = J.by_quarter.all, full = J.quarters.slice(0, -1).filter(k => q[k] > 0);
+  let g = "";
+  if (full.length >= 2) g = `<small>My quarterly ticket load went from ${n0(q[full[0]])} to ${n0(q[full[full.length - 1]])}. That is ${(q[full[full.length - 1]] / q[full[0]]).toFixed(1)}× more.</small>`;
+  add("The workload", n0(assigned), `CDR tickets assigned to me in ${year}: scripts, reports, web pages and estimates.${g}`);
+  if (F) {
+    const P = F.periods, up = P.before_team.delivered_per_month ? P.after_team.delivered_per_month / P.before_team.delivered_per_month - 1 : 0;
+    add("Shipping", n0(P.me.delivered), `CDRs I delivered since joining the team. ${h1(P.me.delivered_per_month)} a month.` +
+      (up > 0.05 ? `<small>The team went from ${h1(P.before_team.delivered_per_month)} to ${h1(P.after_team.delivered_per_month)} CDRs a month (+${Math.round(up * 100)}%) after I joined.</small>` : ""));
+    const med = F.eras && F.eras.new && F.eras.new.me.median_days != null ? F.eras.new.me : P.me;
+    if (med.median_days != null) add("Speed", d1(med.median_days), "median time from Implement to Test on my tickets." +
+      (P.me.rework_rate != null ? `<small>${Math.round((1 - P.me.rework_rate) * 100)}% of my tickets passed Test on the first try.</small>` : ""));
+  }
+  if (M.est_dev) add("Estimator", n0(M.est_dev), `developer estimates written${M.est_qa ? `, plus ${n0(M.est_qa)} QA estimates` : ""}.`);
+  if (W && W.hours_total) {
+    const wk = W.weekend_hours > 0 ? `<small>Including ${h1(W.weekend_hours)} hours on weekends.</small>` : "";
+    add("Time logged", n0(W.hours_total), `hours in Tempo across ${n0(W.days_logged)} days. About ${n0(W.hours_total / 8)} full work days.${wk}`);
+    if (W.busiest_day) add("Biggest day", h1(W.busiest_day.hours) + " h", `logged on ${new Date(W.busiest_day.date + "T12:00:00").toLocaleDateString(undefined, { weekday: "long", month: "long", day: "numeric" })}.`);
+  }
+  if (W && W.company_hours && W.company_hours.length) {
+    const top = W.company_hours.slice(0, 5);
+    add("My top customer, by hours", top[0].name, `took ${h1(top[0].hours)} hours of my year, about ${h1(top[0].hours / 8)} full work days. They should send a holiday card.`,
+      wList(top.map(c => ({ name: c.name, v: c.hours })), v => h1(v) + " h"));
+  }
+  const TC = W && W.ticket_companies;
+  if (TC && TC.top && TC.top.length) {
+    const top = TC.top.slice(0, 5);
+    add("Most requests", n0(TC.companies), `different companies sent me work. Most frequent flyer: ${top[0].name}, with ${n0(top[0].tickets)} tickets.`,
+      wList(top.map(c => ({ name: c.name, v: c.tickets })), n0));
+  }
+  if (W && W.top_ticket) add("Longest relationship", h1(W.top_ticket.hours) + " h", `on a single ticket (${W.top_ticket.key}${W.top_ticket.company ? ", for " + W.top_ticket.company : ""}). Some tickets just take a while.`);
+  add("That's a wrap", `${year}`, "Thank you for the support this year.");
+  return S;
+}
+const wst = { i: 0, S: [] };
+let wTimer = null;
+let reduceMotion = false;
+try { reduceMotion = localStorage.getItem("impact-dashboard-nomotion") === "1"; } catch (e) {}
+function applyMotion() { $("wrap").classList.toggle("nomo", reduceMotion); $("wmotion").textContent = reduceMotion ? "Motion: off" : "Motion: on"; }
+function countUp(el, text) {
+  const m = /^([\d,]*\.?\d+)(.*)$/.exec(text);
+  if (!m || reduceMotion) { el.textContent = text; return; }
+  const target = parseFloat(m[1].replace(/,/g, "")), dec = (m[1].split(".")[1] || "").length, suf = m[2], t0 = performance.now(), dur = 1300;
+  const tick = now => {
+    const k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 3), v = target * e;
+    el.textContent = v.toLocaleString(undefined, { minimumFractionDigits: dec, maximumFractionDigits: dec }) + suf;
+    if (k < 1 && el.isConnected) requestAnimationFrame(tick);
+  };
+  requestAnimationFrame(tick);
+}
+function confetti() {
+  if (reduceMotion) return;
+  const cols = ["#fff", "#ffd54a", "#ff4fa3", "#1db954", "#7bd0ff"], box = $("wrap");
+  for (let i = 0; i < 70; i++) {
+    const c = document.createElement("span");
+    c.className = "conf";
+    c.style.cssText = `left:${Math.random() * 100}%;background:${cols[i % cols.length]};animation-duration:${2.5 + Math.random() * 2.5}s;animation-delay:${Math.random() * 1.2}s;transform:rotate(${Math.random() * 360}deg)`;
+    box.appendChild(c);
+    setTimeout(() => c.remove(), 7000);
+  }
+}
+function wShow(i) {
+  clearTimeout(wTimer);
+  wst.i = Math.max(0, Math.min(wst.S.length - 1, i));
+  const s = wst.S[wst.i], last = wst.i === wst.S.length - 1;
+  $("wbg").style.background = WG[wst.i % WG.length];
+  $("wcount").textContent = `${wst.i + 1} / ${wst.S.length}`;
+  $("wbar").classList.remove("paused");
+  $("wbar").innerHTML = wst.S.map((_, k) => `<i class="${k < wst.i ? "done" : ""}"><b class="${k === wst.i && !last && !reduceMotion ? "run" : ""}" style="${k === wst.i && (last || reduceMotion) ? "width:100%" : ""}"></b></i>`).join("");
+  const dur = s.extra ? 9 : 7;
+  $("wbar").style.setProperty("--dur", dur + "s");
+  const numeric = /^[\d,]*\.?\d/.test(s.big) && !/^20\d\d/.test(s.big);
+  $("wstage").innerHTML = `<div class="wk">${esc(s.kicker)}</div><div class="wbig${s.big.length > 7 ? " long" : ""}${numeric ? "" : " pop"}"></div><p class="wtxt">${s.text}</p>${s.extra}`;
+  const big = $("wstage").querySelector(".wbig");
+  numeric ? countUp(big, s.big) : (big.textContent = s.big);
+  if (last) confetti();
+  else if (!reduceMotion) { const bar = $("wbar").querySelector("b.run"); if (bar) bar.onanimationend = wNext; }
+}
+function wOpen() { applyMotion(); wst.S = wrappedSlides(); $("wrap").classList.add("on"); document.body.style.overflow = "hidden"; wShow(0); $("wclose").focus(); }
+function wClose() { $("wrap").classList.remove("on"); document.body.style.overflow = ""; $("wrapBtn").focus(); }
+function wNext() { wst.i >= wst.S.length - 1 ? wClose() : wShow(wst.i + 1); }
+
+// ---- wiring -----------------------------------------------------------------
+function renderAll() {
+  $("roleSel").value = state.role;
+  $("viewSel").value = state.view;
+  $("base").querySelectorAll("button").forEach(b => b.setAttribute("aria-pressed", b.dataset.b === state.base));
+  $("viewWrap").style.display = flowRole() ? "" : "none";
+    const T = D.team;
+  $("hint").textContent = state.base === "group"
+      ? `Equal share by role group: SQL scripts and developer estimates split ${T.script_dev} ways, reports and web pages ${T.report_web} ways, QA work ${T.qa} ways, reporting ${T.reporter} ways.`
+      : `Equal share across the whole team of ${T.total}: every item is compared with 1/${T.total}.`;
+  renderBA(); renderFlow(); renderShares(); renderQuarter();
+}
+function rerenderCharts() { renderFlow(); renderQuarter(); }
+function init() {
+  $("roleSel").onchange = e => { state.role = e.target.value; renderAll(); };
+  $("viewSel").onchange = e => { state.view = e.target.value; renderAll(); };
+  $("base").onclick = e => { const b = e.target.closest("button"); if (b) { state.base = b.dataset.b; renderAll(); } };
+  ["wprev", "wnext"].forEach(id => {
+    $(id).addEventListener("pointerdown", () => $("wbar").classList.add("paused"));
+    ["pointerup", "pointerleave", "pointercancel"].forEach(ev => $(id).addEventListener(ev, () => $("wbar").classList.remove("paused")));
+  });
+  $("wmotion").onclick = () => { reduceMotion = !reduceMotion; try { localStorage.setItem("impact-dashboard-nomotion", reduceMotion ? "1" : "0"); } catch (e) {} applyMotion(); wShow(wst.i); };
+  $("wrapBtn").onclick = wOpen; $("wclose").onclick = wClose; $("wnext").onclick = wNext; $("wprev").onclick = () => wShow(wst.i - 1);
+  addEventListener("keydown", e => { if (!$("wrap").classList.contains("on")) return;
+    if (e.key === "Escape") wClose(); else if (e.key === "ArrowRight" || e.key === " ") { e.preventDefault(); wNext(); } else if (e.key === "ArrowLeft") wShow(wst.i - 1); });
+  $("resetTp").onclick = () => renderTp(true);
+  $("title").textContent = `${D.person}'s 2026 Year in Review`;
+  document.title = `${D.person} · 2026 Year in Review`;
+  $("meta").textContent = `${D.project} project on ${D.jira_site.replace("https://", "")} · data as of ${D.as_of} · refreshed ${D.generated_at.replace("T", " ")}`;
+  renderTp(false); renderAll();
+  let t; addEventListener("resize", () => { clearTimeout(t); t = setTimeout(rerenderCharts, 120); });
+  matchMedia("(prefers-color-scheme: dark)").addEventListener("change", rerenderCharts);
+}
+fetch("data.json", { cache: "no-store" }).then(r => { if (!r.ok) throw new Error("HTTP " + r.status); return r.json(); })
+  .then(d => { D = d; init(); })
+  .catch(e => { const x = $("err"); x.style.display = "block";
+    x.textContent = "Could not load the dashboard (" + e.message + "). Run python fetch_data.py, then open this page via python -m http.server, not by double-clicking the file."; });
+</script>
+</body>
+</html>
